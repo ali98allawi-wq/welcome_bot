@@ -288,16 +288,18 @@ async def joined(e: ChatMemberUpdated, bot: Bot):
         return
     name = f'<a href="tg://user?id={user.id}">{html.escape(user.full_name)}</a>'
     texts = q("SELECT text FROM welcomes")
-    welcome = html.escape(random.choice(texts)[0] if texts else DEFAULTS[0]).replace("{name}", name)
-    info = (f"{welcome}\n\n👤 {name}\n🔗 {'@' + user.username if user.username else 'ما عنده يوزر'}\n"
-            f"🆔 <code>{user.id}</code>\n👥 {html.escape(e.chat.title or '')}")
-    if e.from_user.id != user.id:
-        info += f"\n➕ أضافه/قبله: {html.escape(e.from_user.full_name)}"
-    q("INSERT INTO joins VALUES(?)", int(time.time()))
-    try:
-        await bot.send_message(dest, info)
-    except Exception as ex:
-        logging.warning("send to %s failed: %s", dest, ex)
+    welcome = html.escape(
+    random.choice(texts)[0] if texts else DEFAULTS[0]
+).replace("{name}", html.escape(name))
+
+member = f"@{html.escape(user.username)}" if user.username else html.escape(user.full_name)
+
+info = f"{welcome}\n\n{member}"
+
+try:
+    await bot.send_message(dest, info)
+except Exception as ex:
+    logging.warning("send to %s failed: %s", dest, ex)
 
 
 async def main():
